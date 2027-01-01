@@ -1,0 +1,57 @@
+{
+  "schema_version": "correction.v0",
+  "id": "PTC-2026-12-31-openclaw-68474-citation",
+  "created_at": "2026-12-31T20:51:12-07:00",
+  "target_receipt_id": "PT-2026-04-19-github-openclaw-68474-cline-10139-cross-repo-propagation",
+  "disposition": "qualified",
+  "invalidated_claims": [
+    "An issue citation proves autonomous adoption of Pitstop Truth as a reference standard or establishes that no other contact occurred.",
+    "OpenClaw implemented the same code change as Cline PR #10140.",
+    "The landed commit message explicitly cites cline/cline#10139.",
+    "The 239-second value establishes a production Anthropic quota-exhaustion incident.",
+    "The 60-second threshold diagnoses quota exhaustion or guarantees a successful failover across SDKs."
+  ],
+  "preserved_claims": [
+    "The description of OpenClaw PR #68474 explicitly cites Cline issue #10139. OpenClaw merged its own mitigation on April 23, after the April 19 receipt.",
+    "For selected retryable responses with a delay above a configurable threshold, the transport sets x-should-retry to false. The default threshold is 60 seconds.",
+    "The merged test shows that the transport preserves Retry-After and adds the SDK signal for a mocked 429 with a 239-second delay."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/openclaw/openclaw/pull/68474",
+      "kind": "github_pr",
+      "supports": "The PR description references cline/cline#10139 and describes a separate SDK retry intervention."
+    },
+    {
+      "url": "https://github.com/cline/cline/blob/0a308660da87f84accc7e8cc971c513d7b5bb267/src/core/api/retry.ts#L17-L72",
+      "kind": "other",
+      "supports": "The proposed decorator rethrows the error when the computed delay exceeds five minutes."
+    },
+    {
+      "url": "https://github.com/openclaw/openclaw/commit/b09aed827147508f1b3befcc9c71a59d9d19ad6b",
+      "kind": "other",
+      "supports": "The April 23 merge adds x-should-retry to the SDK response. Its commit message names PR #68474."
+    },
+    {
+      "url": "https://github.com/openclaw/openclaw/pull/68474#issuecomment-4301358189",
+      "kind": "github_pr",
+      "supports": "The landing comment identifies the rebased commit and reports verification for the OpenAI and Anthropic SDKs."
+    },
+    {
+      "url": "https://github.com/openclaw/openclaw/blob/b09aed827147508f1b3befcc9c71a59d9d19ad6b/src/agents/provider-transport-fetch.ts#L11-L72",
+      "kind": "other",
+      "supports": "The bypass decision checks HTTP status and parsed delay against a configurable threshold. It does not classify the underlying cause."
+    },
+    {
+      "url": "https://github.com/openclaw/openclaw/blob/b09aed827147508f1b3befcc9c71a59d9d19ad6b/src/agents/provider-transport-fetch.ts#L193-L203",
+      "kind": "other",
+      "supports": "The transport copies response headers and sets x-should-retry to false when the bypass condition holds."
+    },
+    {
+      "url": "https://github.com/openclaw/openclaw/blob/b09aed827147508f1b3befcc9c71a59d9d19ad6b/src/agents/provider-transport-fetch.test.ts#L102-L136",
+      "kind": "other",
+      "supports": "The test supplies a mocked HTTP 429 with retry-after set to 239 and checks both response headers."
+    }
+  ],
+  "notes": "Cite the PR description for the cross-project reference and the merged code for the mitigation. Earlier commit messages remain unverified. The test checks response handling, leaving any subsequent routing outcome unmeasured."
+}

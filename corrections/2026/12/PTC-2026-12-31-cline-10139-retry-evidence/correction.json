@@ -1,0 +1,67 @@
+{
+  "schema_version": "correction.v0",
+  "id": "PTC-2026-12-31-cline-10139-retry-evidence",
+  "created_at": "2026-12-31T20:51:12-07:00",
+  "target_receipt_id": "PT-2026-04-04-github-cline-10139-long-retry-after-misclassified-as-wait",
+  "disposition": "qualified",
+  "invalidated_claims": [
+    "ClineXDiego confirmed the issue within 24 hours of filing or Cline shipped a fix in that period.",
+    "Cline PR #10140 implemented x-should-retry header injection or established a shipped fix.",
+    "The cited Cline issue documents a production trace of a three-hour wait with retry-after: 11180000ms on Claude Sonnet 4.6.",
+    "A wait longer than one hour proves quota exhaustion or guarantees that the next attempt will fail.",
+    "The OpenClaw reference establishes independent adoption of the Pitstop taxonomy."
+  ],
+  "preserved_claims": [
+    "The April 4 static report identified a Cline retry path that could sleep for the full header-derived delay even when that delay exceeded the useful life of the task.",
+    "ClineXDiego confirmed the uncapped delay on April 6, about 51 hours after filing. A contributor had already proposed a five-minute cutoff in PR #10140.",
+    "OpenClaw PR #68474 cited the issue and used a different mechanism to limit SDK waits."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cline/cline/issues/10139",
+      "kind": "github_issue",
+      "supports": "The report opened on April 4 at 18:53 UTC. It identifies static analysis and gives an illustrative delay."
+    },
+    {
+      "url": "https://github.com/cline/cline/blob/e52a052c811fae7ba50618fa1372e02e61f51e1b/src/core/api/retry.ts#L48-L81",
+      "kind": "other",
+      "supports": "In the PR base, maxDelay applies to exponential backoff. The header branch passes its computed delay to the timer without that cap."
+    },
+    {
+      "url": "https://github.com/cline/cline/issues/10139#issuecomment-4195150912",
+      "kind": "github_issue",
+      "supports": "On April 6 at 21:37 UTC, ClineXDiego confirmed the behavior and said a fix was being tracked."
+    },
+    {
+      "url": "https://github.com/cline/cline/pull/10140",
+      "kind": "github_pr",
+      "supports": "PR #10140 opened on April 5 at 02:35 UTC, less than eight hours after filing. It remained unmerged at review."
+    },
+    {
+      "url": "https://github.com/cline/cline/blob/0a308660da87f84accc7e8cc971c513d7b5bb267/src/core/api/retry.ts#L17-L72",
+      "kind": "other",
+      "supports": "The proposed decorator rethrows the error when the computed delay exceeds five minutes."
+    },
+    {
+      "url": "https://github.com/can1357/oh-my-pi/issues/607",
+      "kind": "github_issue",
+      "supports": "A separate Oh My Pi incident reports retry-after-ms=11180000 in child task errors. That evidence applies to Oh My Pi."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3",
+      "kind": "other",
+      "supports": "Retry-After specifies a delay in seconds or an HTTP date. The field does not identify the cause of the delay."
+    },
+    {
+      "url": "https://github.com/openclaw/openclaw/pull/68474",
+      "kind": "github_pr",
+      "supports": "The PR description references cline/cline#10139 and describes a separate SDK retry intervention."
+    },
+    {
+      "url": "https://github.com/openclaw/openclaw/commit/b09aed827147508f1b3befcc9c71a59d9d19ad6b",
+      "kind": "other",
+      "supports": "The April 23 merge adds x-should-retry to the SDK response. Its commit message names PR #68474."
+    }
+  ],
+  "notes": "For a three-hour example, use Retry-After: 10800. A retry can exceed the current task budget even if the provider will recover. The historical finding establishes neither present-day behavior across Cline releases nor a universal cutoff."
+}
