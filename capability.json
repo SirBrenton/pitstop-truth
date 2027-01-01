@@ -1,7 +1,7 @@
 {
     "schema": "pitstop-capability.v0",
     "name": "pitstop-truth",
-    "version": "0.1.51",
+    "version": "0.1.52",
     "description": "Machine-readable corpus of AI/API execution failures and execution-shape anti-patterns. Structured receipts for retry storms, 429 misclassification, timeout cascades, concurrency amplification, mutation-density failures, shared-budget coordination failures, hidden retry-ownership failures, and hidden retry-visibility failures — classified, verified, and cross-referenced across production systems.",
     "capability": "execution_failure_classification",
     "thesis": "AI/API systems fail when execution signals or constraints are misclassified, hidden, omitted, scoped incorrectly, or owned by the wrong layer. The recurring result is retry amplification, false liveness, blocked failover, undefined client behavior, and avoidable cost under shared constraints.",
@@ -413,26 +413,24 @@
         {
             "id": "long-retry-after-misclassified-as-wait",
             "hazard": "rate_limit_429",
-            "summary": "A 429 with a long Retry-After is honored for delay timing but still treated as retryable. Quota exhaustion windows block execution for hours and consume retry attempts instead of surfacing immediately.",
-            "classification": "STOP misclassified as WAIT — Retry-After magnitude ignored as decision signal",
+            "summary": "The Cline retry decorator examined in April 2026 could schedule the full Retry-After delay even when it exceeded the remaining task budget.",
+            "classification": "Header-derived wait exceeds the useful retry budget",
             "confirmed_in": [
                 "cline/cline"
             ],
             "canonical_receipt": "PT-2026-04-04-github-cline-10139-long-retry-after-misclassified-as-wait",
-            "fix": "Treat Retry-After magnitude as a decision signal, not just a delay signal. Inject x-should-retry: false when Retry-After exceeds threshold. Surface immediately to failover layer.",
-            "note": "The invariant this receipt proves: Retry-After is not just when — it is also whether. Confirmed and fixed within 24 hours of filing. Pattern subsequently propagated autonomously to OpenClaw — see cross-repo-taxonomy-propagation."
+            "fix": "Compare the provider delay with the remaining task budget. If it will not fit, surface the error and preserve the recovery time for the caller.",
+            "note": "ClineXDiego confirmed the behavior on April 6. PR #10140 proposed a five-minute cutoff and remained unmerged at review. See PTC-2026-12-31-cline-10139-retry-evidence."
         },
         {
             "id": "cross-repo-taxonomy-propagation",
             "hazard": "rate_limit_429",
-            "summary": "The same WAIT vs STOP misclassification documented in cline #10139 was independently fixed in OpenClaw via explicit issue citation — without direct Pitstop intervention. First corpus case of autonomous cross-repo taxonomy adoption.",
-            "classification": "STOP misclassified as WAIT — fix propagated autonomously via issue reference",
-            "confirmed_in": [
-                "openclaw/openclaw"
-            ],
+            "summary": "OpenClaw PR #68474 cited Cline issue #10139 and merged a separate change to prevent long SDK waits from blocking failover.",
+            "classification": "Cross-project citation and SDK retry mitigation",
+            "confirmed_in": [],
             "canonical_receipt": "PT-2026-04-19-github-openclaw-68474-cline-10139-cross-repo-propagation",
-            "fix": "Inject x-should-retry: false when Retry-After exceeds configurable threshold (OPENCLAW_SDK_RETRY_MAX_WAIT_SECONDS). Parse retry-after-ms variant. Safe no-op for SDKs that do not check the header.",
-            "note": "This is not a new failure pattern — it is the first documented case of the corpus acting as a reference standard. One well-documented issue became the implementation reference for a fix in a separate codebase. The standard is beginning to propagate without direct intervention."
+            "fix": "OpenClaw sets x-should-retry to false for selected retryable responses above a configurable delay threshold (60 seconds by default), allowing compatible SDKs to return control to the caller.",
+            "note": "The historical pattern ID remains for lookup. The citation establishes a link between the projects. Adoption of the Pitstop taxonomy remains unverified. See PTC-2026-12-31-openclaw-68474-citation."
         },
         {
             "id": "headerless-429-from-hidden-enforcer",
@@ -692,7 +690,7 @@
     },
     "contact": "brent@pitstop.dev",
     "license": "Apache-2.0",
-    "last_updated": "2026-07-15",
+    "last_updated": "2026-12-31",
     "specs": {
         "taxonomy": "https://github.com/SirBrenton/pitstop-truth/blob/main/specs/EXECUTION_FAILURE_TAXONOMY_v1.md",
         "contract": "https://github.com/SirBrenton/pitstop-truth/blob/main/specs/EXECUTION_CONTRACT_v1.1.md"

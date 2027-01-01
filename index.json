@@ -1,6 +1,6 @@
 {
   "schema_version": "index.v0",
-  "updated_at": "2026-09-30T23:26:16Z",
+  "updated_at": "2027-01-01T03:51:12Z",
   "receipts": [
     {
       "id": "PT-2026-02-18-pulumi-azure-native-429-privateendpoint",
@@ -841,16 +841,17 @@
       "source_url": "https://github.com/cline/cline/issues/10139",
       "repo": "cline/cline",
       "signals": [
-        "long Retry-After honored for timing but not for retry eligibility",
-        "quota-exhaustion 429 retried instead of surfaced",
-        "failover path blocked behind retry loop"
+        "Cline retry decorator scheduled the full header-derived delay",
+        "a long wait could block the current task"
       ],
       "knobs": [
         "retry_after_stop_threshold_ms",
-        "x-should-retry-header",
         "max_elapsed_ms"
       ],
-      "path": "receipts/2026/04/PT-2026-04-04-github-cline-10139-long-retry-after-misclassified-as-wait/receipt.json"
+      "path": "receipts/2026/04/PT-2026-04-04-github-cline-10139-long-retry-after-misclassified-as-wait/receipt.json",
+      "evidence_status": "qualified",
+      "correction_id": "PTC-2026-12-31-cline-10139-retry-evidence",
+      "correction_path": "corrections/2026/12/PTC-2026-12-31-cline-10139-retry-evidence/correction.json"
     },
     {
       "id": "PT-2026-04-19-github-openclaw-68474-cline-10139-cross-repo-propagation",
@@ -862,16 +863,19 @@
       "source_url": "https://github.com/openclaw/openclaw/pull/68474",
       "repo": "openclaw/openclaw",
       "signals": [
-        "cross-repo propagation via issue citation",
-        "taxonomy adopted without direct intervention",
-        "x-should-retry: false injected when retry-after > 60s"
+        "OpenClaw PR #68474 cites Cline issue #10139",
+        "SDK retry bypass above the configured delay threshold",
+        "mocked 429 preserves Retry-After and adds x-should-retry: false"
       ],
       "knobs": [
         "sdk_retry_max_wait_seconds",
         "x-should-retry-header",
         "retry-after-ms-parsing"
       ],
-      "path": "receipts/2026/04/PT-2026-04-19-github-openclaw-68474-cline-10139-cross-repo-propagation/receipt.json"
+      "path": "receipts/2026/04/PT-2026-04-19-github-openclaw-68474-cline-10139-cross-repo-propagation/receipt.json",
+      "evidence_status": "qualified",
+      "correction_id": "PTC-2026-12-31-openclaw-68474-citation",
+      "correction_path": "corrections/2026/12/PTC-2026-12-31-openclaw-68474-citation/correction.json"
     },
     {
       "id": "PT-2026-04-19-github-claude-code-50830-headerless-429-hidden-enforcer",
